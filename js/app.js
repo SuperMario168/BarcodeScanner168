@@ -195,14 +195,23 @@ document.addEventListener('DOMContentLoaded', (function () {
      */
     start(onDecoded) {
       // Check ZXing library is available
-      if (!window.ZXingBrowser) {
+      // We log detected globals to help debug CDN/global-name issues on GitHub Pages.
+      console.log('[BarcodeScanner168] window.ZXingBrowser =', window.ZXingBrowser);
+      console.log('[BarcodeScanner168] window.ZXing =', window.ZXing);
+
+      const hasZXingBrowser = !!window.ZXingBrowser;
+      if (!hasZXingBrowser) {
         const msgEl = document.getElementById('scanner-message');
         msgEl.textContent = MSG_ZXING_UNAVAILABLE;
         msgEl.removeAttribute('hidden');
         const scanBtn = document.getElementById('scan-btn');
         if (scanBtn) { scanBtn.disabled = true; }
+
+        // Additional debug hint for developers.
+        console.warn('[BarcodeScanner168] ZXingBrowser is missing. Check the ZXing CDN script load in DevTools → Network for @zxing/browser.');
         return;
       }
+
 
       // Check MediaDevices API support
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
